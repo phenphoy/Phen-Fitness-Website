@@ -40,13 +40,20 @@
     if (b < 30) return { t: "Above healthy range", c: "#ffc247" };
     return { t: "Well above healthy range", c: "#ff7a59" };
   }
+  /* Ideal weight: each classic formula is a base weight at 5 ft plus a set amount per inch above it.
+     Same constants calculator.net lists, so the numbers can be compared. They use height and sex only. */
+  const IDEAL = [
+    { n: "Hamwi", y: 1964, m: [48, 2.7], f: [45.5, 2.2] },
+    { n: "Devine", y: 1974, m: [50, 2.3], f: [45.5, 2.3] },
+    { n: "Robinson", y: 1983, m: [52, 1.9], f: [49, 1.7] },
+    { n: "Miller", y: 1983, m: [56.2, 1.41], f: [53.1, 1.36] }
+  ];
   function idealRange(h, sex) {
-    const m = h / 100, lo = 18.5 * m * m, hi = 24.9 * m * m;
+    const m = h / 100, lo = 18.5 * m * m, hi = 25 * m * m;
     const inches = h / IN, over = Math.max(0, inches - 60);
-    const f = sex === "male"
-      ? [50 + 2.3 * over, 52 + 1.9 * over, 56.2 + 1.41 * over, 48 + 2.7 * over]
-      : [45.5 + 2.3 * over, 49 + 1.7 * over, 53.1 + 1.36 * over, 45.4 + 2.2 * over];
-    return { lo, hi, fLo: Math.min.apply(null, f), fHi: Math.max.apply(null, f), useFormulas: inches >= 60 };
+    const list = IDEAL.map(x => { const c = sex === "male" ? x.m : x.f; return { n: x.n, y: x.y, kg: c[0] + c[1] * over }; });
+    const kgs = list.map(x => x.kg);
+    return { lo, hi, list, avg: kgs.reduce((a, b) => a + b, 0) / kgs.length, fLo: Math.min.apply(null, kgs), fHi: Math.max.apply(null, kgs), useFormulas: inches >= 60 };
   }
   function navyFat(p) {
     const { sex, h, waist, neck, hip } = p;
@@ -112,7 +119,22 @@
     // Healthy / ideal weight
     const r = idealRange(p.h, p.sex);
     set("oIdeal", wShow(r.lo).replace(/ (kg|lb)$/, "") + "–" + wShow(r.hi));
-    set("oIdealNote", "BMI 18.5–24.9 for your height." + (r.useFormulas ? " Classic formulas suggest " + wShow(r.fLo).replace(/ (kg|lb)$/, "") + "–" + wShow(r.fHi) + "." : ""));
+    set("oIdealNote", "BMI 18.5–25 for your height." + (r.useFormulas ? " Classic formulas suggest " + wShow(r.fLo).replace(/ (kg|lb)$/, "") + "–" + wShow(r.fHi) + "." : ""));
+
+
+    // Ideal weight by formula, and how far you are from it
+    const idealUl = $("#idealList");
+    if (idealUl) {
+      const unit = us ? "lb" : "kg", cv = kg => us ? kg * LB : kg;
+      const row = (name, sub, val) => '<li><b>' + name + '</b><span>' + sub + '</span><em>' + val + '</em></li>';
+      idealUl.innerHTML = r.useFormulas
+        ? r.list.map(x => row(x.n, x.y, fmt(cv(x.kg)) + " " + unit)).join("") + row("Healthy BMI range", "WHO 18.5–25", fmt(cv(r.lo)) + "–" + fmt(cv(r.hi)) + " " + unit)
+        : row("Healthy BMI range", "WHO 18.5–25", fmt(cv(r.lo)) + "–" + fmt(cv(r.hi)) + " " + unit);
+      const ref = r.useFormulas ? r.avg : (r.lo + r.hi) / 2, diff = p.w - ref, ad = Math.abs(diff);
+      set("oIdealGap", ad < 1 ? "You are right at the typical ideal of about " + wShow(ref) + "."
+        : "You are about " + wShow(ad) + (diff > 0 ? " above" : " below") + " the typical ideal of " + wShow(ref) + ".");
+      set("oIdealFoot", "These formulas use height and sex only, and were first made to work out drug doses. They cannot see muscle, so a lean, strong person can read as overweight. Treat them as a guide, then use body fat and how you feel and perform.");
+    }
 
     // Body fat (optional)
     const bf = navyFat(p);

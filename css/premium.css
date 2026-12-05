@@ -95,7 +95,7 @@ main { counter-reset: sec; }
 .free-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 24px; margin-bottom: 28px; }
 .free-head h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(30px, 3.2vw, 44px); line-height: 1; margin: 0; }
 .free-head p { margin: 0; color: var(--muted); }
-.free-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.free-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .free-card { position: relative; display: grid; gap: 6px; padding: 28px 28px 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--fg); transition: border-color .3s, transform .3s; }
 .free-card small { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .free-card b { font-size: 18px; font-weight: 600; padding-right: 28px; }

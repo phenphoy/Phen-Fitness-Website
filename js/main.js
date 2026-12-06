@@ -238,7 +238,16 @@
   gsap.set("#nav .brand-icon", { scale: 0.6, opacity: 0 });
   gsap.set("#nav .wm", { y: 10, opacity: 0 });
   // while the splash plays the menu sits above it, bare: only the logo spot, so the P can land in it
-  if (loader) gsap.set("#nav", { zIndex: 101 }), gsap.set("#nav .nav-links, #nav .nav-right", { opacity: 0 });
+  if (loader) {
+    gsap.set("#nav", { zIndex: 101 });
+    // Hide the links with a class, not an inline opacity tween: Safari sometimes never repaints the glass (backdrop-filter) pills
+    // after their opacity is animated from 0, so the menu stayed invisible. A class swap forces a fresh paint, and a timer
+    // makes sure the menu always comes back even if the intro is interrupted (tab switch, back/forward cache).
+    nav.classList.add("intro-hold");
+    const showNav = () => nav.classList.remove("intro-hold");
+    setTimeout(showNav, 6000);
+    window.addEventListener("pageshow", (e) => { if (e.persisted) showNav(); });
+  }
   gsap.set("#heroSeal", { opacity: 0, y: 20, scale: 0.92 });
   gsap.set(heroLines, { yPercent: 110 });
   gsap.set(".hero-fade", { opacity: 0, y: 24 });
@@ -281,7 +290,7 @@
     .to("#ldEdge", { opacity: 0, duration: 0.25, ease: "power1.in" }, "lift+=1.25")
     .set(loader, { display: "none" })
     .set("#nav", { clearProps: "zIndex" })
-    .to("#nav .nav-links, #nav .nav-right", { opacity: 1, duration: 0.7, ease: "power2.out", clearProps: "opacity" }, "lift+=1.0");
+    .call(() => nav.classList.remove("intro-hold"), null, "lift+=1.0");
   const t0 = loader ? liftAt + 0.85 : 0.05;
   tl.to(heroLines, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.09 }, t0 + 0.1)
     .to("#heroMedia", { clipPath: "inset(0% 0 0 0)", duration: 1.3, ease: "expo.inOut" }, t0 + 0.1)

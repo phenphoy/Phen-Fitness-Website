@@ -548,3 +548,7 @@ main { counter-reset: sec; }
 .fb-trust i { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(225,6,19,.16); color: #ff6a72; font-style: normal; font-size: 13px; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(255,77,87,.4); }
 .fb .t-share { margin-top: 26px; }
 @media (max-width: 800px) { .fb-trust { grid-template-columns: minmax(0, 1fr); margin-top: 32px; } }
+
+/* Logo intro: the menu links and buttons stay hidden until the curtain lifts (see main.js). No opacity fade on purpose:
+   Safari can fail to repaint the glass (backdrop-filter) pills after their opacity animates up from 0. */
+.nav.intro-hold .nav-links, .nav.intro-hold .nav-right { visibility: hidden; }

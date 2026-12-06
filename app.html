@@ -43,7 +43,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
   <link rel="stylesheet" href="css/style.css?v=50">
-  <link rel="stylesheet" href="css/premium.css?v=48">
+  <link rel="stylesheet" href="css/premium.css?v=49">
   <script>document.documentElement.classList.remove("no-js");</script>
 </head>
 <body class="subpage">
@@ -58,7 +58,7 @@
       <a href="/#services">Services</a>
       <a href="/#testimonials">Results</a>
       <button class="nav-dd-btn" id="navAboutBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navAboutMenu">About<svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="nav-dd-btn" id="navFreeBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navFreeMenu">Free<svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="nav-dd-btn" id="navFreeBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navFreeMenu">Resources<svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <a href="/#faq">FAQ</a>
     </nav>
     <div class="nav-right">
@@ -67,14 +67,19 @@
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><i class="menu-label">Menu</i></button>
     </div>
   </div>
-  <div class="nav-dd-menu sm" id="navFreeMenu" role="menu" aria-label="Free resources">
+  <div class="nav-dd-menu sm" id="navFreeMenu" role="menu" aria-label="Resources">
     <div class="dd-panel">
       <div class="dd-side">
         <div class="dd-list">
-          <span class="dd-eyebrow">Free</span>
-          <a class="dd-row" role="menuitem" href="resources.html">
-            <img src="images/web/nav-tools.webp" width="260" height="390" alt="" decoding="async">
-            <span class="dd-row-text"><small>Tools</small><b>Calculators &amp; trackers</b><span>Calories, protein, 1-rep max, weight-loss tracker</span></span>
+          <span class="dd-eyebrow">Resources · all free</span>
+          <a class="dd-row" role="menuitem" href="resources.html#calculators">
+            <img src="images/web/nav-tools.webp" width="260" height="346" alt="" decoding="async">
+            <span class="dd-row-text"><small>Tools</small><b>Calculators</b><span>Calories, macros, protein, body fat, 1-rep max</span></span>
+            <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="dd-row" role="menuitem" href="resources.html#tracker">
+            <img src="images/web/nav-plans.webp" width="260" height="346" alt="" decoding="async">
+            <span class="dd-row-text"><small>Downloads</small><b>Tracker &amp; training plans</b><span>Weight-loss tracker and 6 plans</span></span>
             <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
           <a class="dd-row" role="menuitem" href="tips.html">
@@ -83,7 +88,7 @@
             <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
         </div>
-        <div class="dd-foot"><span>Each has its own page</span><a role="menuitem" href="index.html#free">See all free resources →</a></div>
+        <div class="dd-foot"><span>Free to use</span><a role="menuitem" href="index.html#free">See all resources →</a></div>
       </div>
     </div>
   </div>
@@ -117,7 +122,7 @@
     <a href="/#story" style="--i:2">My Story</a>
     <a href="about.html" style="--i:3">Credentials</a>
     <a href="about.html#gallery" style="--i:4">Gallery</a>
-    <a href="resources.html" style="--i:5">Free Tools</a>
+    <a href="resources.html" style="--i:5">Resources</a>
     <a href="tips.html" style="--i:6">Fitness Tips</a>
     <a href="app.html" style="--i:7">The App</a>
     <a href="/#faq" style="--i:8">FAQ</a>
@@ -207,8 +212,8 @@
         <ul><li><a href="/#services">Services &amp; prices</a></li><li><a href="/#testimonials">Results</a></li><li><a href="/#story">My story</a></li><li><a href="about.html">Credentials</a></li><li><a href="about.html#gallery">Gallery</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/#book">Book</a></li><li><a href="/#contact">Contact</a></li></ul>
       </div>
       <div>
-        <h4>Free</h4>
-        <ul><li><a href="resources.html">Calculators &amp; trackers</a></li><li><a href="tips.html">Fitness tips</a></li><li><a href="app.html">Client app</a></li><li><a href="https://app.phenfitness.fit/login" rel="noopener">Client login</a></li></ul>
+        <h4>Resources</h4>
+        <ul><li><a href="resources.html#calculators">Calculators</a></li><li><a href="resources.html#tracker">Tracker &amp; training plans</a></li><li><a href="tips.html">Fitness tips</a></li><li><a href="app.html">Client app</a></li><li><a href="https://app.phenfitness.fit/login" rel="noopener">Client login</a></li></ul>
       </div>
       <div>
         <h4>Follow</h4>

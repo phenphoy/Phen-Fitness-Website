@@ -1,0 +1,19 @@
+# macOS metadata
+.DS_Store
+
+# Unreferenced raw source images (optimized web assets live in images/web/)
+/images/*.JPG
+/images/*.jpg
+/images/*.JPEG
+/images/*.jpeg
+/images/*.PNG
+/images/*.png
+/images/*.HEIC
+/images/*.heic
+/images/Certificates/
+
+# Explicitly keep web-ready and referenced asset directories
+!images/web/
+!images/brand/
+!images/icons/
+!images/tiktok/

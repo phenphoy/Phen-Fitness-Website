@@ -23,12 +23,21 @@
   /* ---------- reading the form (always returns metric) ---------- */
   function read() {
     const us = radio("units") === "us";
-    const h = us ? (num(el.ft.value) * 12 + (num(el.inch.value) || 0)) * IN : num(el.cm.value);
-    const w = us ? num(el.wt.value) / LB : num(el.wt.value);
+    const hasAge = el.age.value.trim() !== "";
+    const hasH = us ? (el.ft.value.trim() !== "" || el.inch.value.trim() !== "") : el.cm.value.trim() !== "";
+    const hasW = el.wt.value.trim() !== "";
+    const isSample = !hasAge && !hasH && !hasW;
+    const h = hasH
+      ? (us ? ((num(el.ft.value) || 0) * 12 + (num(el.inch.value) || 0)) * IN : num(el.cm.value))
+      : (us ? (5 * 12 + 7) * IN : 170);
+    const w = hasW
+      ? (us ? num(el.wt.value) / LB : num(el.wt.value))
+      : (us ? 154 / LB : 70);
+    const age = hasAge ? num(el.age.value) : 30;
     const len = v => us ? num(v) * IN : num(v);
     return {
-      us, sex: radio("sex"), goal: radio("goal"), act: num(el.act.value),
-      age: num(el.age.value), h, w,
+      us, isSample, sex: radio("sex"), goal: radio("goal"), act: num(el.act.value),
+      age, h, w,
       waist: len(el.waist.value), neck: len(el.neck.value), hip: len(el.hip.value)
     };
   }
@@ -78,7 +87,7 @@
 
   /* ---------- output ---------- */
   const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
-  function render() {
+  function render(shouldSave) {
     const p = read();
     const ok = p.age >= 18 && p.age <= 99 && p.h >= 120 && p.h <= 230 && p.w >= 30 && p.w <= 300;
     const empty = $("#cEmpty"), cards = $("#cCards"), disc = $("#cDisc"), share = $("#cShare");
@@ -166,9 +175,12 @@
       "Age " + fmt(p.age) + ", " + body + ". Goal: " + goalTxt + ".\n" +
       "BMI " + round(bmi, 1).toFixed(1) + " · about " + fmt(target) + " kcal a day · protein " + fmt(p.w * pr[0]) + "–" + fmt(p.w * pr[1]) + " g a day" +
       (bf ? " · body fat " + round(bf, 1).toFixed(1) + "%" : "") + ".\n" +
-      "I would like to book a consultation.";
-    $("#sTg").href = "https://t.me/phenphoy?text=" + encodeURIComponent(msg);
-    save();
+      "I would like to book a consultation ($15, 45 min).";
+    const sTg = $("#sTg");
+    if (sTg) sTg.href = "https://t.me/phenphoy?text=" + encodeURIComponent(msg);
+    const sWa = $("#sWa");
+    if (sWa) sWa.href = "https://wa.me/85577413470?text=" + encodeURIComponent(msg);
+    if (shouldSave !== false && !p.isSample) save();
   }
 
   /* ---------- units, sex and persistence ---------- */
@@ -223,17 +235,18 @@
 
   form.addEventListener("input", e => {
     if (e.target.matches('input[type="text"]')) e.target.value = e.target.value.replace(/[^0-9.,]/g, "");
-    render();
+    render(true);
   });
   form.addEventListener("change", e => {
     if (e.target.name === "units") convertUnits();
-    syncLayout(); render();
+    syncLayout(); render(true);
   });
   form.addEventListener("submit", e => e.preventDefault());
   $("#cReset").addEventListener("click", () => {
     form.reset(); lastUnits = "metric"; syncLayout(); $("#liftForm").reset();
     try { localStorage.removeItem(KEY); } catch (e) {}
-    render();
+    render(false);
+    renderLift();
   });
 
   /* ---------- one-rep max ---------- */
@@ -241,7 +254,10 @@
   function renderLift() {
     const us = radio("units") === "us";
     $("#lUnit").textContent = us ? "lb" : "kg"; lW.placeholder = us ? "135" : "60";
-    const w = num(lW.value), r = Math.round(num(lR.value));
+    const hasW = lW.value.trim() !== "", hasR = lR.value.trim() !== "";
+    const isSample = !hasW && !hasR;
+    const w = hasW ? num(lW.value) : (us ? 135 : 60);
+    const r = Math.round(hasR ? num(lR.value) : 8);
     const ok = w > 0 && w < 1500 && r >= 1 && r <= 30;
     $("#lEmpty").hidden = ok; $("#lOut").hidden = !ok;
     if (!ok) { $("#lEmpty").textContent = r > 30 ? "Use 30 reps or fewer. Estimates get unreliable with very high reps." : "Add the weight and reps to see your estimated one-rep max."; return; }
@@ -249,7 +265,8 @@
     const max = r === 1 ? w : (epley + brzycki) / 2;
     const step = us ? 5 : 2.5, snap = v => Math.round(v / step) * step, u = us ? " lb" : " kg";
     set("lMax", fmt(max) + u);
-    set("lNote", r === 1 ? "A single rep is your max." : (r > 10 ? "Over 10 reps the estimate is rougher. Treat it as a guide. " : "") + "Average of the Epley and Brzycki formulas.");
+    const samplePrefix = isSample ? "Sample (" + (us ? "135 lb" : "60 kg") + " × 8 reps) — enter your lift to update. " : "";
+    set("lNote", samplePrefix + (r === 1 ? "A single rep is your max." : (r > 10 ? "Over 10 reps the estimate is rougher. Treat it as a guide. " : "") + "Average of the Epley and Brzycki formulas."));
     const rows = [[95, 2], [90, 4], [85, 6], [80, 8], [75, 10], [70, 12], [65, 15], [60, 20]];
     $("#lRows").innerHTML = rows.map(x => "<tr><td>" + x[0] + "%</td><td>" + snap(max * x[0] / 100) + u + "</td><td>about " + x[1] + "</td></tr>").join("");
   }
@@ -257,5 +274,5 @@
   $("#liftForm").addEventListener("submit", e => e.preventDefault());
   form.addEventListener("change", e => { if (e.target.name === "units") { const v = num(lW.value); if (v > 0) lW.value = round(radio("units") === "us" ? v * LB : v / LB, 1); renderLift(); } });
 
-  load(); syncLayout(); render(); renderLift();
+  load(); syncLayout(); render(false); renderLift();
 })();

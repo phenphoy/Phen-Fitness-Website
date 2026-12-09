@@ -172,6 +172,14 @@
     if (e.key === "Escape") closeLb();
     else if (e.key === "ArrowLeft") showLb(cur - 1);
     else if (e.key === "ArrowRight") showLb(cur + 1);
+    else if (e.key === "Tab") {
+      var f = Array.prototype.slice.call(lb.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (!lb.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
 
   /* tilted wall: rows of photos on a slant. Each row slides at its own pace with the pointer (or a drag, or a slow

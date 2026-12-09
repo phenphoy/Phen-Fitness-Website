@@ -15,7 +15,8 @@
 (function () {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = window.matchMedia("(pointer: fine)").matches;
-  const hasGsap = !!(window.gsap && window.ScrollTrigger);
+  const hasGsap = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
+  const hasLenis = typeof Lenis !== "undefined";
   const motion = hasGsap && !reduce;
   if (!motion) document.body.classList.add("no-motion");
 
@@ -58,19 +59,48 @@
   window.addEventListener("scroll", onScrollNav, { passive: true });
   onScrollNav();
 
+  /* ---------- Dialog helpers (focus stays inside while open) ---------- */
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  function getFocusable(box) {
+    return Array.from(box.querySelectorAll(FOCUSABLE)).filter(el => !el.hidden && !el.closest("[hidden]"));
+  }
+  function trapTab(e, box) {
+    if (e.key !== "Tab") return;
+    const f = getFocusable(box);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (!box.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+
   /* ---------- Phone menu ---------- */
   const menuBtn = $("#menuBtn"), mobileMenu = $("#mobileMenu");
-  function setMenu(open) {
+  function setMenu(open, restoreFocus = true) {
     if (!menuBtn) return;
+    const wasOpen = document.body.classList.contains("menu-open");
     document.body.classList.toggle("menu-open", open);
     menuBtn.setAttribute("aria-expanded", String(open));
     menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     const lbl = menuBtn.querySelector(".menu-label"); if (lbl) lbl.textContent = open ? "Close" : "Menu";
     if (lenis) open ? lenis.stop() : lenis.start();
+    if (open && mobileMenu) {
+      const first = getFocusable(mobileMenu)[0];
+      if (first) {
+        first.focus();
+        if (document.activeElement !== first) requestAnimationFrame(() => first.focus());
+      }
+    } else if (!open && wasOpen && restoreFocus) {
+      menuBtn.focus();
+    }
   }
   if (menuBtn) menuBtn.addEventListener("click", () => setMenu(!document.body.classList.contains("menu-open")));
-  if (mobileMenu) mobileMenu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("menu-open")) setMenu(false); });
+  if (mobileMenu) mobileMenu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false, false)));
+  document.addEventListener("keydown", e => {
+    if (!document.body.classList.contains("menu-open")) return;
+    if (e.key === "Escape") { e.preventDefault(); setMenu(false); }
+    else if (e.key === "Tab" && mobileMenu) trapTab(e, mobileMenu);
+  });
 
   /* ---------- Service buttons pre-select the booking form ---------- */
   $$("[data-book]").forEach(a => a.addEventListener("click", () => {
@@ -95,15 +125,6 @@
   const certs = $$(".cert");
   certs.forEach(c => tilt(c, 10));
 
-  /* ---------- Dialog helpers (focus stays inside while open) ---------- */
-  function trapTab(e, box) {
-    if (e.key !== "Tab") return;
-    const f = Array.from(box.querySelectorAll("a[href], button:not([disabled])"));
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
-
   /* ---------- Assessment details ---------- */
   const assess = $("#assessModal");
   let assessReturn = null;
@@ -111,8 +132,10 @@
     assessReturn = document.activeElement;
     assess.hidden = false;
     if (lenis) lenis.stop();
-    $("#assessClose").focus();
-    if (motion) gsap.fromTo(assess.querySelector(".modal-box"), { y: 40, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" });
+    const assessClose = $("#assessClose");
+    if (assessClose) assessClose.focus();
+    const box = assess.querySelector(".modal-box");
+    if (motion && typeof gsap !== "undefined" && box) gsap.fromTo(box, { y: 40, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" });
   }
   function closeAssess() {
     if (!assess || assess.hidden) return;
@@ -122,7 +145,8 @@
   }
   if (assess) {
     $$("#assessBtn, [data-assess]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); openAssess(); }));
-    $("#assessClose").addEventListener("click", closeAssess);
+    const assessClose = $("#assessClose");
+    if (assessClose) assessClose.addEventListener("click", closeAssess);
     assess.addEventListener("click", e => { if (e.target === assess) closeAssess(); });
     assess.addEventListener("keydown", e => { if (e.key === "Escape") closeAssess(); trapTab(e, assess); });
   }
@@ -144,8 +168,9 @@
     fillCert(i);
     lb.hidden = false;
     if (lenis) lenis.stop();
-    $("#lbClose").focus();
-    if (!motion) return;
+    const lbClose = $("#lbClose");
+    if (lbClose) lbClose.focus();
+    if (!motion || typeof gsap === "undefined") return;
     const from = certs[cur].querySelector("img").getBoundingClientRect();
     const run = () => {
       const to = lbImg.getBoundingClientRect();
@@ -159,50 +184,104 @@
   }
   function closeCert() {
     const done = () => { lb.hidden = true; if (lenis) lenis.start(); if (lbReturn) lbReturn.focus(); };
-    if (motion) gsap.to(lb, { opacity: 0, duration: 0.25, onComplete: done }); else done();
+    if (motion && typeof gsap !== "undefined") gsap.to(lb, { opacity: 0, duration: 0.25, onComplete: done }); else done();
   }
   function stepCert(d) {
-    if (!motion) return fillCert(cur + d);
+    if (!motion || typeof gsap === "undefined") return fillCert(cur + d);
     gsap.to(lbImg, { x: -40 * d, opacity: 0, duration: 0.18, ease: "power2.in", onComplete: () => {
       fillCert(cur + d);
       gsap.fromTo(lbImg, { x: 40 * d, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: "power3.out" });
     } });
   }
   if (lb) {
-  certs.forEach((c, i) => c.addEventListener("click", () => openCert(i)));
-  $("#lbClose").addEventListener("click", closeCert);
-  $("#lbPrev").addEventListener("click", () => stepCert(-1));
-  $("#lbNext").addEventListener("click", () => stepCert(1));
-  lb.addEventListener("click", e => { if (e.target === lb || e.target.classList.contains("lb-stage")) closeCert(); });
-  lb.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeCert();
-    if (e.key === "ArrowRight") stepCert(1);
-    if (e.key === "ArrowLeft") stepCert(-1);
-    trapTab(e, lb);
-  });
-  let touchX = null;
-  lb.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
-  lb.addEventListener("touchend", e => {
-    if (touchX === null) return;
-    const dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 50) stepCert(dx < 0 ? 1 : -1);
-    touchX = null;
-  });
+    certs.forEach((c, i) => c.addEventListener("click", () => openCert(i)));
+    const lbClose = $("#lbClose"), lbPrev = $("#lbPrev"), lbNext = $("#lbNext");
+    if (lbClose) lbClose.addEventListener("click", closeCert);
+    if (lbPrev) lbPrev.addEventListener("click", () => stepCert(-1));
+    if (lbNext) lbNext.addEventListener("click", () => stepCert(1));
+    lb.addEventListener("click", e => { if (e.target === lb || e.target.classList.contains("lb-stage")) closeCert(); });
+    lb.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeCert();
+      if (e.key === "ArrowRight") stepCert(1);
+      if (e.key === "ArrowLeft") stepCert(-1);
+      trapTab(e, lb);
+    });
+    let touchX = null;
+    lb.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener("touchend", e => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 50) stepCert(dx < 0 ? 1 : -1);
+      touchX = null;
+    });
+  }
+
+  /* ---------- Chat button steps aside where booking and contact are already on screen ---------- */
+  const fab = document.querySelector(".float-chat");
+  if (fab && "IntersectionObserver" in window) {
+    const live = new Set();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? live.add(e.target) : live.delete(e.target));
+      fab.classList.toggle("is-hidden", live.size > 0);
+    }, { threshold: 0.15 });
+    ["#book", "#contact"].forEach(s => { const el = document.querySelector(s); if (el) io.observe(el); });
+  }
+
+  /* ---------- Nav shows where you are; the phone booking bar appears after the hero ---------- */
+  if ("IntersectionObserver" in window) {
+    const links = [...document.querySelectorAll(".nav-links a, .quickbar a")];
+    const map = new Map(); links.forEach(a => { const k = a.getAttribute("href"); map.set(k, (map.get(k) || []).concat(a)); });
+    const aboutBtn = document.getElementById("navAboutBtn"); if (aboutBtn) { links.push(aboutBtn); ["#story", "#transformation", "#qualifications", "#certificates", "#gallery"].forEach(k => map.set(k, [aboutBtn])); } /* the About menu lights up over the story, transformation, credentials and gallery */
+    const ddBtn = document.getElementById("navFreeBtn"); if (ddBtn) { links.push(ddBtn); map.set("#free", [ddBtn]); } /* the Free menu lights up over the free-resources section */
+    const qbar = document.getElementById("quickbar");
+    const spy = new IntersectionObserver(es => es.forEach(e => {
+      const as = map.get("#" + e.target.id);
+      if (!as) { if (e.isIntersecting) links.forEach(l => l.removeAttribute("aria-current")); return; } /* sections without a menu link clear the highlight */
+      if (e.isIntersecting) {
+        links.forEach(l => l.removeAttribute("aria-current")); as.forEach(a => a.setAttribute("aria-current", "true"));
+        const q = as.find(a => qbar && qbar.contains(a));
+        if (q && window.scrollY > 120 && qbar.scrollWidth > qbar.clientWidth) qbar.scrollTo({ left: q.offsetLeft - (qbar.clientWidth - q.offsetWidth) / 2, behavior: "smooth" });
+      }
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    ["home", "help", "services", "story", "transformation", "qualifications", "certificates", "testimonials", "how", "free", "gallery", "watch", "challenge", "resources", "book", "faq", "contact"].forEach(id => {
+      const el = document.getElementById(id); if (!el) return;
+      // transformation and story both belong to "My Story"
+      if (id === "transformation" && !map.has("#transformation")) map.set("#transformation", map.get("#story"));
+      spy.observe(el);
+    });
+    const dock = document.getElementById("dock");
+    if (dock) {
+      const hide = new Set(); let heroOn = true;
+      const upd = () => dock.classList.toggle("on", !heroOn && hide.size === 0);
+      const homeEl = document.getElementById("home") || document.querySelector(".page-hero");
+      if (homeEl) new IntersectionObserver(es => { heroOn = es[0].isIntersecting; upd(); }, { threshold: 0.35 }).observe(homeEl); else { heroOn = false; upd(); }
+      const io2 = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hide.add(e.target) : hide.delete(e.target)); upd(); }, { threshold: 0.15 });
+      ["#book", "#contact"].forEach(s => { const el = document.querySelector(s); if (el) io2.observe(el); });
+    }
   }
 
   if (!motion) {
-    $$(".quote .w").forEach(w => w.style.opacity = 1);
+    $$(".quote .w").forEach(w => { w.style.opacity = "1"; });
+    $$(".reveal, .hero-fade").forEach(el => {
+      if (getComputedStyle(el).opacity === "0") {
+        el.style.opacity = "1";
+        el.style.transform = "none";
+      }
+    });
+    const ld = $("#loader");
+    if (ld) ld.remove();
     return;
   }
 
   /* =========================================================
      MOTION (only runs with the animation libraries loaded)
      ========================================================= */
+  if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") return;
   gsap.registerPlugin(ScrollTrigger);
 
   /* Smooth scrolling */
   let velocity = 0;
-  if (window.Lenis) {
+  if (hasLenis) {
     lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     lenis.on("scroll", e => { velocity = e.velocity; ScrollTrigger.update(); onScrollNav(); });
     gsap.ticker.add(t => lenis.raf(t * 1000));
@@ -213,6 +292,7 @@
   }
   $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
     const id = a.getAttribute("href");
+    if (!id || id.length < 2) return;
     const target = id === "#top" ? 0 : document.querySelector(id);
     if (target === null || !lenis) return;
     e.preventDefault();
@@ -259,7 +339,7 @@
   if (loader) {
     let fp = 0.3;
     try { const e = performance.getEntriesByName("first-contentful-paint")[0]; if (e) fp = e.startTime / 1000; } catch (e) {}
-    liftAt = Math.max(0.05, fp + 2.35 - performance.now() / 1000);
+    liftAt = Math.max(0.05, fp + 0.65 - performance.now() / 1000);
   }
   tl.addLabel("lift", liftAt);
   // The wordmark and tagline step aside, the P travels up into the menu logo, then the curtain lifts behind it.
@@ -333,55 +413,14 @@
 
   // skip: jump straight to the curtain lifting
   const skipEvents = ["pointerdown", "keydown", "wheel", "touchstart"];
+  const loaderSkip = $("#loaderSkip");
   function skipIntro() {
     if (tl.labels.lift !== undefined && tl.time() < tl.labels.lift) tl.seek("lift", false);
+    if (loaderSkip) loaderSkip.hidden = true;
     skipEvents.forEach(ev => window.removeEventListener(ev, skipIntro));
   }
   skipEvents.forEach(ev => window.addEventListener(ev, skipIntro, { passive: true }));
-
-  /* ---------- Chat button steps aside where booking and contact are already on screen ---------- */
-  const fab = document.querySelector(".float-chat");
-  if (fab && "IntersectionObserver" in window) {
-    const live = new Set();
-    const io = new IntersectionObserver(es => {
-      es.forEach(e => e.isIntersecting ? live.add(e.target) : live.delete(e.target));
-      fab.classList.toggle("is-hidden", live.size > 0);
-    }, { threshold: 0.15 });
-    ["#book", "#contact"].forEach(s => { const el = document.querySelector(s); if (el) io.observe(el); });
-  }
-
-  /* ---------- Nav shows where you are; the phone booking bar appears after the hero ---------- */
-  if ("IntersectionObserver" in window) {
-    const links = [...document.querySelectorAll(".nav-links a, .quickbar a")];
-    const map = new Map(); links.forEach(a => { const k = a.getAttribute("href"); map.set(k, (map.get(k) || []).concat(a)); });
-    const aboutBtn = document.getElementById("navAboutBtn"); if (aboutBtn) { links.push(aboutBtn); ["#story", "#transformation", "#qualifications", "#certificates", "#gallery"].forEach(k => map.set(k, [aboutBtn])); } /* the About menu lights up over the story, transformation, credentials and gallery */
-    const ddBtn = document.getElementById("navFreeBtn"); if (ddBtn) { links.push(ddBtn); map.set("#free", [ddBtn]); } /* the Free menu lights up over the free-resources section */
-    const qbar = document.getElementById("quickbar");
-    const spy = new IntersectionObserver(es => es.forEach(e => {
-      const as = map.get("#" + e.target.id);
-      if (!as) { if (e.isIntersecting) links.forEach(l => l.removeAttribute("aria-current")); return; } /* sections without a menu link clear the highlight */
-      if (e.isIntersecting) {
-        links.forEach(l => l.removeAttribute("aria-current")); as.forEach(a => a.setAttribute("aria-current", "true"));
-        const q = as.find(a => qbar && qbar.contains(a));
-        if (q && window.scrollY > 120 && qbar.scrollWidth > qbar.clientWidth) qbar.scrollTo({ left: q.offsetLeft - (qbar.clientWidth - q.offsetWidth) / 2, behavior: "smooth" });
-      }
-    }), { rootMargin: "-45% 0px -50% 0px" });
-    ["home", "help", "services", "story", "transformation", "qualifications", "certificates", "testimonials", "how", "free", "gallery", "watch", "challenge", "resources", "book", "faq", "contact"].forEach(id => {
-      const el = document.getElementById(id); if (!el) return;
-      // transformation and story both belong to "My Story"
-      if (id === "transformation" && !map.has("#transformation")) map.set("#transformation", map.get("#story"));
-      spy.observe(el);
-    });
-    const dock = document.getElementById("dock");
-    if (dock) {
-      const hide = new Set(); let heroOn = true;
-      const upd = () => dock.classList.toggle("on", !heroOn && hide.size === 0);
-      const homeEl = document.getElementById("home") || document.querySelector(".page-hero");
-      if (homeEl) new IntersectionObserver(es => { heroOn = es[0].isIntersecting; upd(); }, { threshold: 0.35 }).observe(homeEl); else { heroOn = false; upd(); }
-      const io2 = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hide.add(e.target) : hide.delete(e.target)); upd(); }, { threshold: 0.15 });
-      ["#book", "#contact"].forEach(s => { const el = document.querySelector(s); if (el) io2.observe(el); });
-    }
-  }
+  if (loaderSkip) loaderSkip.addEventListener("click", e => { e.stopPropagation(); skipIntro(); });
 
   /* ---------- Parallax ---------- */
   if ($("#heroImg")) gsap.to("#heroImg", { yPercent: 4, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
@@ -608,14 +647,15 @@
       gsap.to(img, { scale: 1, duration: 1.2, ease: "power3.out", overwrite: "auto" });
     });
   })();
-  if ($("#storyImg")) gsap.fromTo("#storyImg", { yPercent: -3 }, { yPercent: 3, ease: "none", scrollTrigger: { trigger: "#story", start: "top bottom", end: "bottom top", scrub: true } });
+  if ($("#storyImg") && $("#story")) gsap.fromTo("#storyImg", { yPercent: -3 }, { yPercent: 3, ease: "none", scrollTrigger: { trigger: "#story", start: "top bottom", end: "bottom top", scrub: true } });
 
   /* ---------- Reveals ---------- */
   $$(".split").forEach(h => {
     if (h.closest(".hero")) return;
-    gsap.from(h.querySelectorAll(".line > span"), { yPercent: 110, duration: 1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: h, start: "top 85%" } });
+    const spans = h.querySelectorAll(".line > span");
+    if (spans.length) gsap.from(spans, { yPercent: 110, duration: 1, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: h, start: "top 85%" } });
   });
-  ScrollTrigger.batch(".reveal", {
+  if ($$(".reveal").length) ScrollTrigger.batch(".reveal", {
     start: "top 88%",
     once: true,
     onEnter: els => gsap.from(els, { opacity: 0, y: 40, duration: 0.9, ease: "power3.out", stagger: 0.08, clearProps: "transform,opacity" })
@@ -643,7 +683,7 @@
     r.addEventListener("pointerenter", () => { hoverPause = 0.15; });
     r.addEventListener("pointerleave", () => { hoverPause = 1; });
   });
-  gsap.ticker.add(() => {
+  if (loops.length || gSkew) gsap.ticker.add(() => {
     const boost = Math.min(Math.abs(velocity) * 0.6, 14);
     velocity *= 0.92;
     loops.forEach(l => {
@@ -659,10 +699,10 @@
   });
 
   /* ---------- Services: every plan is visible; the cards rise in once ---------- */
-  if ($("#hTrack")) gsap.from(".card", { y: 36, opacity: 0, duration: 0.9, stagger: 0.07, ease: "expo.out", clearProps: "transform,opacity", scrollTrigger: { trigger: "#hTrack", start: "top 88%", once: true } });
+  if ($("#hTrack") && $$(".card").length) gsap.from(".card", { y: 36, opacity: 0, duration: 0.9, stagger: 0.07, ease: "expo.out", clearProps: "transform,opacity", scrollTrigger: { trigger: "#hTrack", start: "top 88%", once: true } });
 
   /* ---------- Before / after hint sweep ---------- */
-  if (ba) ScrollTrigger.create({ trigger: ba, start: "top 60%", once: true, onEnter: () => {
+  if (ba && baRange) ScrollTrigger.create({ trigger: ba, start: "top 60%", once: true, onEnter: () => {
     const o = { v: 50 }, upd = () => { setPos(o.v); baRange.value = o.v; };
     gsap.timeline()
       .to(o, { v: 80, duration: 0.8, ease: "power2.inOut", onUpdate: upd }, 1)
@@ -728,9 +768,9 @@
       const r = mWrap.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
       gsap.to(magnet, { x: dx * 0.35, y: dy * 0.35, duration: 0.5, ease: "power3.out" });
-      gsap.to(mLabel, { x: dx * 0.15, y: dy * 0.15, duration: 0.5, ease: "power3.out" });
+      if (mLabel) gsap.to(mLabel, { x: dx * 0.15, y: dy * 0.15, duration: 0.5, ease: "power3.out" });
     });
-    mWrap.addEventListener("pointerleave", () => gsap.to([magnet, mLabel], { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.35)" }));
+    mWrap.addEventListener("pointerleave", () => gsap.to(mLabel ? [magnet, mLabel] : magnet, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.35)" }));
   }
 
   /* ---------- Custom cursor (mouse only) ---------- */
@@ -743,13 +783,13 @@
     window.addEventListener("pointermove", e => { document.body.classList.add("cursor-on"); xD(e.clientX); yD(e.clientY); xR(e.clientX); yR(e.clientY); });
     document.addEventListener("pointerleave", () => document.body.classList.remove("cursor-on"));
     $$("[data-cursor]").forEach(el => {
-      el.addEventListener("pointerenter", () => { ring.classList.add("big"); label.textContent = el.dataset.cursor; });
-      el.addEventListener("pointerleave", () => { ring.classList.remove("big"); label.textContent = ""; });
+      el.addEventListener("pointerenter", () => { ring.classList.add("big"); if (label) label.textContent = el.dataset.cursor; });
+      el.addEventListener("pointerleave", () => { ring.classList.remove("big"); if (label) label.textContent = ""; });
     });
     document.addEventListener("pointerover", e => { if (e.target.closest("a, button")) gsap.to(ring, { scale: 1.5, duration: 0.3 }); });
     document.addEventListener("pointerout", e => { if (e.target.closest("a, button")) gsap.to(ring, { scale: 1, duration: 0.3 }); });
     }
   }
 
-  window.addEventListener("load", () => ScrollTrigger.refresh());
+  window.addEventListener("load", () => { if (typeof ScrollTrigger !== "undefined") ScrollTrigger.refresh(); });
 })();

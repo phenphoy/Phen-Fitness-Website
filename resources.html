@@ -42,11 +42,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=50">
-  <link rel="stylesheet" href="css/premium.css?v=50">
+  <link rel="stylesheet" href="css/style.css?v=51">
+  <link rel="stylesheet" href="css/premium.css?v=51">
   <script>document.documentElement.classList.remove("no-js");</script>
 </head>
 <body class="subpage">
+<a class="skip-link" href="#main">Skip to content</a>
 
 <div class="cursor" id="cursor"></div>
 <div class="cursor-ring" id="cursorRing"><span id="cursorLabel"></span></div>
@@ -59,6 +60,7 @@
       <a href="/#testimonials">Results</a>
       <button class="nav-dd-btn" id="navAboutBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navAboutMenu">About<svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button class="nav-dd-btn" id="navFreeBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navFreeMenu" aria-current="page">Resources<svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <a href="app.html">Client App</a>
       <a href="/#faq">FAQ</a>
     </nav>
     <div class="nav-right">
@@ -116,7 +118,12 @@
 </header>
 
 <div class="mobile-menu" id="mobileMenu" aria-label="Menu">
-  <nav>
+  <div class="mobile-menu-foot">
+    <a class="btn btn-primary" href="/#book">Book a $15 consultation <span class="arrow">→</span></a>
+    <a class="btn" href="https://app.phenfitness.fit/login" rel="noopener">Log in to the app</a>
+    <a class="btn" href="https://t.me/phenphoy" target="_blank" rel="noopener">Message on Telegram</a>
+  </div>
+  <nav aria-label="Mobile navigation">
     <a href="/#services" style="--i:0">Services</a>
     <a href="/#testimonials" style="--i:1">Results</a>
     <a href="/#story" style="--i:2">My Story</a>
@@ -128,14 +135,9 @@
     <a href="/#faq" style="--i:8">FAQ</a>
     <a href="/#contact" style="--i:9">Contact</a>
   </nav>
-  <div class="mobile-menu-foot">
-    <a class="btn btn-primary" href="/#book">Book a consultation <span class="arrow">→</span></a>
-    <a class="btn" href="https://app.phenfitness.fit/login" rel="noopener">Log in to the app</a>
-    <a class="btn" href="https://t.me/phenphoy" target="_blank" rel="noopener">Message on Telegram</a>
-  </div>
 </div>
 
-<main id="top">
+<main id="main">
   <section class="page-hero wrap">
     <a class="crumb" href="/">← Phen Fitness</a>
     <span class="eyebrow">Resources</span>
@@ -163,10 +165,10 @@
         </div>
 
         <div class="calc-row three">
-          <label class="cf"><span>Age</span><div class="unit"><input class="field" id="cAge" inputmode="numeric" type="text" placeholder="30" maxlength="2"><i>years</i></div></label>
-          <div class="cf" id="hMetric"><span>Height</span><div class="unit"><input class="field" id="cCm" inputmode="decimal" type="text" placeholder="170" aria-label="Height in centimetres"><i>cm</i></div></div>
+          <div class="cf"><label for="cAge">Age</label><div class="unit"><input class="field" id="cAge" inputmode="numeric" type="text" placeholder="30" maxlength="2"><i>years</i></div></div>
+          <div class="cf" id="hMetric"><label for="cCm">Height</label><div class="unit"><input class="field" id="cCm" inputmode="decimal" type="text" placeholder="170" aria-label="Height in centimetres"><i>cm</i></div></div>
           <div class="cf" id="hUs" hidden><span>Height</span><div class="unit two"><input class="field" id="cFt" inputmode="numeric" type="text" placeholder="5" aria-label="Height, feet"><i>ft</i><input class="field" id="cIn" inputmode="decimal" type="text" placeholder="7" aria-label="Height, inches"><i>in</i></div></div>
-          <label class="cf"><span>Weight</span><div class="unit"><input class="field" id="cWt" inputmode="decimal" type="text" placeholder="70"><i id="wUnit">kg</i></div></label>
+          <div class="cf"><label for="cWt">Weight</label><div class="unit"><input class="field" id="cWt" inputmode="decimal" type="text" placeholder="70"><i id="wUnit">kg</i></div></div>
         </div>
 
         <label class="cf"><span>How active are you?</span>
@@ -190,9 +192,9 @@
           <summary>Add tape measurements for body fat %</summary>
           <p>Measure round the narrowest part of your waist (at the navel for men), your neck below the voice box<span id="hipNote"></span>. Keep the tape snug, not tight.</p>
           <div class="calc-row three">
-            <label class="cf"><span>Waist</span><div class="unit"><input class="field" id="cWaist" inputmode="decimal" type="text" placeholder="85"><i class="lenU">cm</i></div></label>
-            <label class="cf"><span>Neck</span><div class="unit"><input class="field" id="cNeck" inputmode="decimal" type="text" placeholder="38"><i class="lenU">cm</i></div></label>
-            <label class="cf" id="hipWrap" hidden><span>Hips</span><div class="unit"><input class="field" id="cHip" inputmode="decimal" type="text" placeholder="98"><i class="lenU">cm</i></div></label>
+            <div class="cf"><label for="cWaist">Waist</label><div class="unit"><input class="field" id="cWaist" inputmode="decimal" type="text" placeholder="85"><i class="lenU">cm</i></div></div>
+            <div class="cf"><label for="cNeck">Neck</label><div class="unit"><input class="field" id="cNeck" inputmode="decimal" type="text" placeholder="38"><i class="lenU">cm</i></div></div>
+            <div class="cf" id="hipWrap" hidden><label for="cHip">Hips</label><div class="unit"><input class="field" id="cHip" inputmode="decimal" type="text" placeholder="98"><i class="lenU">cm</i></div></div>
           </div>
         </details>
 
@@ -200,7 +202,7 @@
           <summary>Add resting heart rate for sharper zones</summary>
           <p>Count your pulse for 30 seconds first thing in the morning, then double it. Leave it empty and I will use your age.</p>
           <div class="calc-row two">
-            <label class="cf"><span>Resting heart rate</span><div class="unit"><input class="field" id="cRhr" inputmode="numeric" type="text" placeholder="60" maxlength="3"><i>bpm</i></div></label>
+            <div class="cf"><label for="cRhr">Resting heart rate</label><div class="unit"><input class="field" id="cRhr" inputmode="numeric" type="text" placeholder="60" maxlength="3"><i>bpm</i></div></div>
           </div>
         </details>
 
@@ -236,9 +238,10 @@
         </div>
         <div class="calc-share" id="cShare" hidden>
           <a class="btn" id="sTg" href="https://t.me/phenphoy" target="_blank" rel="noopener">Send my results on Telegram <span class="arrow">→</span></a>
+          <a class="btn btn-ghost" id="sWa" href="https://wa.me/85577413470" target="_blank" rel="noopener">Send on WhatsApp</a>
           <small>Opens a message with your numbers ready. You choose whether to send it.</small>
         </div>
-        <p class="calc-disc" id="cDisc" hidden>These are estimates to guide your planning, not medical advice. Real needs vary with your body, sleep, stress and training. <a href="/#book">Book a consult</a> and I will turn them into a plan that fits you.</p>
+        <p class="calc-disc" id="cDisc" hidden>These are estimates to guide your planning, not medical advice. Real needs vary with your body, sleep, stress and training. <a href="/#book">Book a $15 consult (45 min)</a> and I will turn them into a plan that fits you.</p>
       </div>
     </div>
 
@@ -246,8 +249,8 @@
       <form class="calc-form" id="liftForm" autocomplete="off" novalidate>
         <div class="calc-title"><b>One-rep max</b><span>Lift a weight for a few reps (not to failure) and see your estimated max.</span></div>
         <div class="calc-row two">
-          <label class="cf"><span>Weight lifted</span><div class="unit"><input class="field" id="lW" inputmode="decimal" type="text" placeholder="60"><i id="lUnit">kg</i></div></label>
-          <label class="cf"><span>Reps completed</span><div class="unit"><input class="field" id="lR" inputmode="numeric" type="text" placeholder="8" maxlength="2"><i>reps</i></div></label>
+          <div class="cf"><label for="lW">Weight lifted</label><div class="unit"><input class="field" id="lW" inputmode="decimal" type="text" placeholder="60"><i id="lUnit">kg</i></div></div>
+          <div class="cf"><label for="lR">Reps completed</label><div class="unit"><input class="field" id="lR" inputmode="numeric" type="text" placeholder="8" maxlength="2"><i>reps</i></div></div>
         </div>
         <p class="calc-note">Most accurate for 1–10 reps. Uses your unit choice above. Warm up well and use a spotter for heavy lifts.</p>
       </form>
@@ -260,12 +263,12 @@
       </div>
     </div>
 
-    <h3 class="res-h">Free downloads</h3>
+    <h2 class="res-h">Free downloads</h2>
 
     <article class="tracker reveal" id="tracker">
       <div class="tracker-copy">
         <span class="res-kind">Google Sheets template · Free</span>
-        <h4>Weight-loss tracker</h4>
+        <h3>Weight-loss tracker</h3>
         <p>Enter your start weight, goal and date once. The dashboard works out days to goal, kilos lost and kilos left, and it handles weight gain too.</p>
         <ul class="tracker-feats">
           <li>Dashboard with key numbers and a weight timeline</li>
@@ -290,7 +293,7 @@
       </div>
     </article>
 
-    <h4 class="res-sub">Training plans</h4>
+    <h3 class="res-sub">Training plans</h3>
     <ul class="rlist reveal">
       <li><a href="https://docs.google.com/spreadsheets/d/1Z3Gz22-zpHIyXfEmOdgG0izKLbh_eriWOoLRvLXbG8E/copy" target="_blank" rel="noopener"><span class="rl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 9v11.5"/></svg></span><span class="rl-t"><b>Shoulders &amp; Arms Training Plan</b><small>Google Sheet · makes your own copy</small></span><span class="rl-go" aria-hidden="true">↗</span></a></li>
       <li><a href="https://drive.google.com/file/d/1Ov4qXtljvOiSvuepitbm1DgBuKelJPih/view?usp=sharing" target="_blank" rel="noopener"><span class="rl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4M9 14h6M9 17h4"/></svg></span><span class="rl-t"><b>Chest &amp; Triceps Workout Plan</b><small>PDF · opens in Google Drive</small></span><span class="rl-go" aria-hidden="true">↗</span></a></li>
@@ -298,12 +301,17 @@
       <li><a href="https://docs.google.com/spreadsheets/d/1BGZHPCrSy_zVP8YNAifFpJDw-qCJLqN4/copy" target="_blank" rel="noopener"><span class="rl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 9v11.5"/></svg></span><span class="rl-t"><b>Lower Body Training Program</b><small>Google Sheet · makes your own copy</small></span><span class="rl-go" aria-hidden="true">↗</span></a></li>
       <li><a href="https://drive.google.com/file/d/1u22k84PFNw17_n9z8rvutW-cSD2HwZVt/view?usp=sharing" target="_blank" rel="noopener"><span class="rl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4M9 14h6M9 17h4"/></svg></span><span class="rl-t"><b>Lower Body Training Plan (Intermediate)</b><small>PDF · opens in Google Drive</small></span><span class="rl-go" aria-hidden="true">↗</span></a></li>
       <li><a href="https://docs.google.com/spreadsheets/d/1vPlmRvlWdszw2wpalnHOcN21PxGVH1av/copy" target="_blank" rel="noopener"><span class="rl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M4 9h16M4 14.5h16M10 9v11.5"/></svg></span><span class="rl-t"><b>Glute Exercise</b><small>Google Sheet · makes your own copy</small></span><span class="rl-go" aria-hidden="true">↗</span></a></li>
-      <li><a href="https://drive.google.com/file/d/1VH3-z5QfKhrQ33YGKX00XaXaAqy_sBpL/view?usp=sharing" target="_blank" rel="noopener"><span class="rl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4M9 14h6M9 17h4"/></svg></span><span class="rl-t"><b>Tracking Your Goals: The Perfect Photo</b><small>PDF · opens in Google Drive</small></span><span class="rl-go" aria-hidden="true">↗</span></a></li>
     </ul>
+
+    <a class="res-card res-guide-wide reveal" href="https://drive.google.com/file/d/1VH3-z5QfKhrQ33YGKX00XaXaAqy_sBpL/view?usp=sharing" target="_blank" rel="noopener">
+      <span class="rl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M14 3.5V8h4M9 14h6M9 17h4"/></svg></span>
+      <span class="rl-t"><small class="res-kind">Progress guide · PDF</small><b>Tracking Your Goals: The Perfect Photo</b><small>Opens in Google Drive · How to take consistent progress photos</small></span>
+      <span class="rl-go" aria-hidden="true">↗</span>
+    </a>
   </section>
 
   <section class="pad wrap page-cta">
-    <div class="page-cta-in"><h2>Ready for coaching that fits you?</h2><p>Start with a 45-minute consultation for $15.</p><a class="btn btn-primary" href="/#book">Book a consultation <span class="arrow">→</span></a></div>
+    <div class="page-cta-in"><h2>Ready for coaching that fits you?</h2><p>Start with a 45-minute consultation ($15).</p><a class="btn btn-primary" href="/#book">Book a $15 consultation <span class="arrow">→</span></a></div>
   </section>
 </main>
 
@@ -316,15 +324,15 @@
         <p>Certified personal trainer in Siem Reap. Personalized coaching for strength, confidence, and sustainable progress.</p>
       </div>
       <div>
-        <h4>Coaching</h4>
+        <h2>Coaching</h2>
         <ul><li><a href="/#services">Services &amp; prices</a></li><li><a href="/#testimonials">Results</a></li><li><a href="/#story">My story</a></li><li><a href="about.html">Credentials</a></li><li><a href="about.html#gallery">Gallery</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/#book">Book</a></li><li><a href="/#contact">Contact</a></li></ul>
       </div>
       <div>
-        <h4>Resources</h4>
+        <h2>Resources</h2>
         <ul><li><a href="resources.html#calculators">Calculators</a></li><li><a href="resources.html#tracker">Tracker &amp; training plans</a></li><li><a href="tips.html">Fitness tips</a></li><li><a href="app.html">Client app</a></li><li><a href="https://app.phenfitness.fit/login" rel="noopener">Client login</a></li></ul>
       </div>
       <div>
-        <h4>Follow</h4>
+        <h2>Follow</h2>
         <ul>
           <li><a href="https://www.instagram.com/khunphen_p" target="_blank" rel="noopener">Instagram</a></li>
           <li><a href="https://www.facebook.com/passporttoyourhealthylifestyle" target="_blank" rel="noopener">Facebook</a></li>
@@ -338,7 +346,7 @@
 </footer>
 
 <div class="dock" id="dock" aria-label="Quick booking">
-  <a class="btn btn-primary" href="/#book">Book a consultation</a>
+  <a class="btn btn-primary" href="/#book">Book a $15 consultation</a>
   <a class="dock-tg" href="https://t.me/phenphoy" target="_blank" rel="noopener" aria-label="Message Phen on Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.5 2.8c.9-.3 1.6.2 1.4 1.5z"/></svg></a>
 </div>
 
@@ -347,14 +355,9 @@
   <span>Chat with Coach Phen</span>
 </a>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
 <script src="js/calculators.js?v=6" defer></script>
 <script src="js/main.js?v=54" defer></script>
 <script src="js/navmenu.js?v=3" defer></script>
-<script src="js/fluid.js?v=2" defer></script>
-<script src="js/premium-motion.js?v=1" defer></script>
 <script data-goatcounter="https://phenfitness.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="js/track.js?v=1" defer></script>
 </body>

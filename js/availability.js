@@ -19,8 +19,9 @@ const AVAILABILITY = {
   minNoticeHours: 3,   // earliest a client can book from now
   daysAhead: 14,       // how far ahead clients can book
   telegram: "phenphoy",
+  whatsapp: "85577413470",
   services: [
-    { name: "Consultation", minutes: 45 },
+    { name: "Consultation", minutes: 45, price: "$15" },
     { name: "Fitness Assessment", minutes: 60 },
     { name: "1-on-1 Training", minutes: 60 },
     { name: "Small-Group Training", minutes: 60 },
@@ -71,10 +72,37 @@ const AVAILABILITY = {
   }
 
   /* Booking picker */
-  const state = { svc: 0, day: null, slot: null };
+  const PERIODS = [
+    { key: "morning", label: "Morning", match: m => m < 12 * 60 },
+    { key: "afternoon", label: "Afternoon", match: m => m >= 12 * 60 && m < 17 * 60 },
+    { key: "evening", label: "Evening", match: m => m >= 17 * 60 }
+  ];
+  const state = { svc: 0, day: null, slot: null, period: null };
   const svcChips = document.getElementById("svcChips"), dayStrip = document.getElementById("dayStrip"), slotGrid = document.getElementById("slotGrid");
   const nameInput = document.getElementById("bookName"), preview = document.getElementById("msgPreview");
-  const tgLink = document.getElementById("sendTg"), copyBtn = document.getElementById("sendCopy"), note = document.getElementById("sendNote");
+  const tgLink = document.getElementById("sendTg") || document.getElementById("bTg");
+  const waLink = document.getElementById("bWa") || document.getElementById("sendWa");
+  const copyBtn = document.getElementById("sendCopy"), note = document.getElementById("sendNote");
+  let slotTabs = document.getElementById("slotTabs") || (slotGrid && slotGrid.parentElement && slotGrid.parentElement.querySelector(".slot-tabs"));
+  if (!slotTabs && slotGrid) {
+    slotTabs = document.createElement("div");
+    slotTabs.id = "slotTabs";
+    slotTabs.className = "slot-tabs";
+    slotTabs.setAttribute("role", "tablist");
+    slotTabs.setAttribute("aria-label", "Time of day");
+    slotGrid.insertAdjacentElement("beforebegin", slotTabs);
+  }
+  let onlineTzNote = document.getElementById("onlineTzNote");
+  if (!onlineTzNote && slotGrid) {
+    onlineTzNote = document.createElement("p");
+    onlineTzNote.id = "onlineTzNote";
+    onlineTzNote.className = "tz-note";
+    onlineTzNote.setAttribute("aria-live", "polite");
+    onlineTzNote.textContent = "All times are Siem Reap time (UTC+7).";
+    onlineTzNote.hidden = true;
+    slotGrid.insertAdjacentElement("afterend", onlineTzNote);
+  }
+  const isOnlineService = () => state.svc === 4 || /online/i.test((A.services[state.svc] && A.services[state.svc].name) || "");
 
   function slotsFor(dayOffset) {
     const now = nowSR();
@@ -91,7 +119,7 @@ const AVAILABILITY = {
 
   function renderServices() {
     svcChips.innerHTML = A.services.map((s, i) =>
-      '<button type="button" class="chip" data-i="' + i + '" aria-pressed="' + (i === state.svc) + '">' + s.name + "<small>" + s.minutes + " min</small></button>").join("");
+      '<button type="button" class="chip" data-i="' + i + '" aria-pressed="' + (i === state.svc) + '">' + s.name + "<small>" + s.minutes + " min" + (s.price ? " · " + s.price : "") + "</small></button>").join("");
   }
   function renderDays() {
     let html = "";
@@ -105,37 +133,86 @@ const AVAILABILITY = {
   }
   function renderSlots() {
     const list = state.day === null ? [] : slotsFor(state.day);
-    slotGrid.innerHTML = list.length
-      ? list.map(m => '<button type="button" class="slot" data-m="' + m + '" aria-pressed="' + (m === state.slot) + '">' + fmt(m) + "</button>").join("")
-      : '<p class="slots-empty">No times left on this day. Pick another day.</p>';
-    if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const groups = PERIODS
+      .map(p => ({ key: p.key, label: p.label, slots: list.filter(p.match) }))
+      .filter(g => g.slots.length > 0);
+    if (!groups.length) {
+      state.period = null;
+      if (slotTabs) { slotTabs.innerHTML = ""; slotTabs.hidden = true; }
+      slotGrid.innerHTML = '<p class="slots-empty">No times left on this day. Pick another day.</p>';
+      return;
+    }
+    if (!groups.some(g => g.key === state.period)) state.period = groups[0].key;
+    if (slotTabs) {
+      slotTabs.hidden = false;
+      slotTabs.innerHTML = groups.map(g => {
+        const active = g.key === state.period;
+        return '<button type="button" class="slot-tab' + (active ? " active" : "") + '" role="tab" data-period="' + g.key + '" aria-selected="' + active + '">' + g.label + "</button>";
+      }).join("");
+    }
+    const activeGroup = groups.find(g => g.key === state.period) || groups[0];
+    slotGrid.innerHTML = activeGroup.slots
+      .map(m => '<button type="button" class="slot" data-m="' + m + '" aria-pressed="' + (m === state.slot) + '">' + fmt(m) + "</button>")
+      .join("");
+    if (typeof gsap !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gsap.fromTo(slotGrid.querySelectorAll(".slot"), { y: 10, opacity: 0.2 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.02, ease: "power2.out", overwrite: true });
     }
   }
   function message() {
     if (state.slot === null) return "";
     const s = A.services[state.svc], d = dateFor(state.day), name = nameInput.value.trim();
-    return "Hi Phen" + (name ? ", this is " + name : "") + ". I'd like to book a " + s.name + " (" + s.minutes + " min) on " +
-      NAMES[dayKey(d)] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " at " + fmt(state.slot) + ". Is that time available?";
+    const tz = isOnlineService() ? " (Siem Reap time, UTC+7)" : "";
+    const detail = s.price ? s.price + ", " + s.minutes + " min" : s.minutes + " min";
+    return "Hi Phen" + (name ? ", this is " + name : "") + ". I'd like to book a " + s.name + " (" + detail + ") on " +
+      NAMES[dayKey(d)] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " at " + fmt(state.slot) + tz + ". Is that time available?";
   }
   function renderMessage() {
     const msg = message();
     preview.textContent = msg || "Pick a start time to see your message.";
     preview.classList.toggle("muted", !msg);
-    tgLink.setAttribute("aria-disabled", String(!msg));
+    if (tgLink) {
+      tgLink.setAttribute("aria-disabled", String(!msg));
+      tgLink.href = "https://t.me/" + A.telegram + (msg ? "?text=" + encodeURIComponent(msg) : "");
+    }
+    if (waLink) {
+      waLink.setAttribute("aria-disabled", String(!msg));
+      waLink.href = "https://wa.me/" + A.whatsapp + (msg ? "?text=" + encodeURIComponent(msg) : "");
+    }
     copyBtn.setAttribute("aria-disabled", String(!msg));
-    tgLink.href = "https://t.me/" + A.telegram + (msg ? "?text=" + encodeURIComponent(msg) : "");
     note.textContent = "";
   }
   function firstOpenDay() { for (let i = 0; i < A.daysAhead; i++) if (slotsFor(i).length) return i; return null; }
   function refreshAll() {
     if (state.day === null || !slotsFor(state.day).length) state.day = firstOpenDay();
     if (state.slot !== null && !(state.day !== null && slotsFor(state.day).includes(state.slot))) state.slot = null;
+    if (onlineTzNote) onlineTzNote.hidden = !isOnlineService();
     renderServices(); renderDays(); renderSlots(); renderMessage();
   }
 
   svcChips.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; state.svc = +b.dataset.i; refreshAll(); });
   dayStrip.addEventListener("click", e => { const b = e.target.closest(".day"); if (!b || b.disabled) return; state.day = +b.dataset.i; state.slot = null; renderDays(); renderSlots(); renderMessage(); });
+  if (slotTabs) {
+    slotTabs.addEventListener("click", e => {
+      const b = e.target.closest(".slot-tab");
+      if (!b) return;
+      const p = b.dataset.period;
+      if (!p || p === state.period) return;
+      state.period = p;
+      renderSlots();
+    });
+    slotTabs.addEventListener("keydown", e => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const tabs = Array.from(slotTabs.querySelectorAll(".slot-tab"));
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1 || tabs.length < 2) return;
+      e.preventDefault();
+      const next = tabs[(idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      state.period = next.dataset.period;
+      renderSlots();
+      const focused = slotTabs.querySelector('.slot-tab[data-period="' + state.period + '"]');
+      if (focused) focused.focus();
+    });
+  }
   slotGrid.addEventListener("click", e => {
     const b = e.target.closest(".slot"); if (!b) return;
     state.slot = +b.dataset.m;
@@ -143,6 +220,10 @@ const AVAILABILITY = {
     renderMessage();
   });
   nameInput.addEventListener("input", renderMessage);
+  [tgLink, waLink].forEach(link => {
+    if (!link) return;
+    link.addEventListener("click", e => { if (!message()) e.preventDefault(); });
+  });
   document.getElementById("bookForm").addEventListener("submit", e => e.preventDefault());
   copyBtn.addEventListener("click", () => {
     const msg = message(); if (!msg) return;

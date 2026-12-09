@@ -1,38 +1,163 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="no-js">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Page not found | Phen Fitness</title>
   <meta name="theme-color" content="#0b0b0b">
   <meta name="robots" content="noindex">
-  <title>Page not found | Phen Fitness</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/icons/favicon-32.png?v=7">
   <link rel="icon" type="image/png" sizes="48x48" href="/images/icons/favicon-48.png?v=7">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #0b0b0b; color: #f2efe8; font-family: "Plus Jakarta Sans", system-ui, sans-serif; }
-    main { width: min(640px, 100%); display: grid; gap: 22px; }
-    .tag { font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: #a8a39a; }
-    h1 { margin: 0; font-family: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif; font-weight: 900; font-size: clamp(56px, 14vw, 120px); line-height: .92; text-transform: uppercase; }
-    h1 span { display: block; color: #7d7870; }
-    p { margin: 0; font-size: 18px; line-height: 1.6; color: #c9c4ba; max-width: 46ch; }
-    .row { display: flex; flex-wrap: wrap; gap: 12px; }
-    a.b { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 10px; font-weight: 700; font-size: 16px; color: #fff; text-decoration: none; background: #d40511; }
-    a.b.alt { background: transparent; border: 1px solid #3a3a3a; color: #f2efe8; font-weight: 600; }
-    a.b:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  </style>
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/icons/icon-192.png?v=7">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=7">
+  <link rel="manifest" href="/manifest.webmanifest?v=7">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+  <link rel="stylesheet" href="/css/style.css?v=51">
+  <link rel="stylesheet" href="/css/premium.css?v=51">
+  <script>document.documentElement.classList.remove("no-js");</script>
 </head>
-<body>
-  <main>
-    <div class="tag">Error 404</div>
-    <h1><span>That page</span>skipped a rep.</h1>
-    <p>The link may be old or mistyped. Head back to the homepage, or message me and I will help you find what you need.</p>
-    <div class="row">
-      <a class="b" href="/">Back to homepage</a>
-      <a class="b alt" href="https://t.me/phenphoy" target="_blank" rel="noopener">Message on Telegram</a>
+<body class="subpage">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"><span id="cursorLabel"></span></div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" id="brand" href="/" aria-label="Phen Fitness home"><span class="brand-icon"><img class="brand-sym" src="/images/brand/phen-symbol.svg?v=6" width="1702" height="1449" alt=""><span class="shine" aria-hidden="true"></span></span><img class="wm" src="/images/brand/phen-wordmark.svg?v=6" width="2330" height="283" alt=""></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/#services">Services</a>
+      <a href="/#testimonials">Results</a>
+      <button class="nav-dd-btn" id="navAboutBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navAboutMenu">About<svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="nav-dd-btn" id="navFreeBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navFreeMenu">Resources<svg class="dd-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <a href="/app.html">Client App</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <a class="btn btn-sm nav-login" href="https://app.phenfitness.fit/login" rel="noopener">Log in</a>
+      <a class="btn btn-primary btn-sm" href="/#book">Book Consult</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><i class="menu-label">Menu</i></button>
     </div>
-  </main>
+  </div>
+  <div class="nav-dd-menu sm" id="navFreeMenu" role="menu" aria-label="Resources">
+    <div class="dd-panel">
+      <div class="dd-side">
+        <div class="dd-list">
+          <span class="dd-eyebrow">Resources · all free</span>
+          <a class="dd-row" role="menuitem" href="/resources.html#calculators">
+            <img src="/images/web/nav-tools.webp" width="260" height="346" alt="" decoding="async">
+            <span class="dd-row-text"><small>Tools</small><b>Calculators</b><span>Calories, macros, protein, body fat, 1-rep max</span></span>
+            <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="dd-row" role="menuitem" href="/resources.html#tracker">
+            <img src="/images/web/nav-plans.webp" width="260" height="346" alt="" decoding="async">
+            <span class="dd-row-text"><small>Downloads</small><b>Tracker &amp; training plans</b><span>Weight-loss tracker and 6 plans</span></span>
+            <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="dd-row" role="menuitem" href="/tips.html">
+            <img src="/images/web/nav-tips.webp" width="260" height="390" alt="" decoding="async">
+            <span class="dd-row-text"><small>Video</small><b>Fitness tips</b><span>Short answers from my TikTok and YouTube</span></span>
+            <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+        <div class="dd-foot"><span>Free to use</span><a role="menuitem" href="/#free">See all resources →</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-dd-menu sm" id="navAboutMenu" role="menu" aria-label="About Phen">
+    <div class="dd-panel">
+      <div class="dd-list">
+        <a class="dd-row" role="menuitem" href="/#story">
+          <span class="dd-ico"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="dd-row-text"><b>My story</b><span>Who I am and how I coach</span></span>
+          <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="dd-row" role="menuitem" href="/about.html">
+          <span class="dd-ico"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3zM8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="dd-row-text"><b>Credentials</b><span>9 certificates and my EREPS registration</span></span>
+          <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="dd-row" role="menuitem" href="/about.html#gallery">
+          <span class="dd-ico"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="dd-row-text"><b>Gallery</b><span>Coaching in action at the gym</span></span>
+          <svg class="dd-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" aria-label="Menu">
+  <div class="mobile-menu-foot">
+    <a class="btn btn-primary" href="/#book">Book a $15 consultation <span class="arrow">→</span></a>
+    <a class="btn" href="https://app.phenfitness.fit/login" rel="noopener">Log in to the app</a>
+    <a class="btn" href="https://t.me/phenphoy" target="_blank" rel="noopener">Message on Telegram</a>
+  </div>
+  <nav aria-label="Mobile navigation">
+    <a href="/#services" style="--i:0">Services</a>
+    <a href="/#testimonials" style="--i:1">Results</a>
+    <a href="/#story" style="--i:2">My Story</a>
+    <a href="/about.html" style="--i:3">Credentials</a>
+    <a href="/about.html#gallery" style="--i:4">Gallery</a>
+    <a href="/resources.html" style="--i:5">Resources</a>
+    <a href="/tips.html" style="--i:6">Fitness Tips</a>
+    <a href="/app.html" style="--i:7">The App</a>
+    <a href="/#faq" style="--i:8">FAQ</a>
+    <a href="/#contact" style="--i:9">Contact</a>
+  </nav>
+</div>
+
+<main id="main">
+  <section class="page-hero wrap" style="padding-bottom: clamp(72px, 10vw, 140px);">
+    <a class="crumb" href="/">← Phen Fitness</a>
+    <span class="eyebrow">Error 404</span>
+    <h1>That page skipped a rep.</h1>
+    <p class="lead">The link may be old or mistyped. Head back to the homepage, or message me and I will help you find what you need.</p>
+    <div class="hero-actions" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px;">
+      <a class="btn btn-primary" href="/">Back to homepage <span class="arrow">→</span></a>
+      <a class="btn" href="https://t.me/phenphoy" target="_blank" rel="noopener">Message on Telegram</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="Back to top"><span class="brand-icon"><img class="brand-sym" src="/images/brand/phen-symbol.svg?v=6" width="1702" height="1449" alt=""><span class="shine" aria-hidden="true"></span></span><img class="wm" src="/images/brand/phen-wordmark.svg?v=6" width="2330" height="283" alt=""></a>
+        <p>Certified personal trainer in Siem Reap. Personalized coaching for strength, confidence, and sustainable progress.</p>
+      </div>
+      <div>
+        <h2>Coaching</h2>
+        <ul><li><a href="/#services">Services &amp; prices</a></li><li><a href="/#testimonials">Results</a></li><li><a href="/#story">My story</a></li><li><a href="/about.html">Credentials</a></li><li><a href="/about.html#gallery">Gallery</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/#book">Book</a></li><li><a href="/#contact">Contact</a></li></ul>
+      </div>
+      <div>
+        <h2>Resources</h2>
+        <ul><li><a href="/resources.html#calculators">Calculators</a></li><li><a href="/resources.html#tracker">Tracker &amp; training plans</a></li><li><a href="/tips.html">Fitness tips</a></li><li><a href="/app.html">Client app</a></li><li><a href="https://app.phenfitness.fit/login" rel="noopener">Client login</a></li></ul>
+      </div>
+      <div>
+        <h2>Follow</h2>
+        <ul>
+          <li><a href="https://www.instagram.com/khunphen_p" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://www.facebook.com/passporttoyourhealthylifestyle" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a href="https://tiktok.com/@phen_fitness" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.youtube.com/@phenfitness" target="_blank" rel="noopener">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>© <span id="year">2026</span> Phen Fitness. All rights reserved.</span><span>Personal Training · Siem Reap, Cambodia</span></div>
+  </div>
+</footer>
+
+<div class="dock" id="dock" aria-label="Quick booking">
+  <a class="btn btn-primary" href="/#book">Book a $15 consultation</a>
+  <a class="dock-tg" href="https://t.me/phenphoy" target="_blank" rel="noopener" aria-label="Message Phen on Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.5 2.8c.9-.3 1.6.2 1.4 1.5z"/></svg></a>
+</div>
+
+<script src="/js/main.js?v=54" defer></script>
+<script src="/js/navmenu.js?v=3" defer></script>
 <script data-goatcounter="https://phenfitness.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script src="/js/track.js?v=1" defer></script>
 </body>
